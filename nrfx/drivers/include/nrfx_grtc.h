@@ -313,6 +313,12 @@ int nrfx_grtc_action_perform(nrfx_grtc_action_t action);
 #endif // NRFY_GRTC_HAS_EXTENDED || defined(__NRFX_DOXYGEN__)
 
 /**
+ * @brief This function is temporary and should be removed once
+ * nrfx_grtc_uninit no longer resets the counter - see NRFX-8487.
+ */
+void nrfx_grtc_uninit_no_counter_reset(void);
+
+/**
  * @brief Function for uninitializing the GRTC.
  *
  * @note This function automatically frees all channels used by the driver.

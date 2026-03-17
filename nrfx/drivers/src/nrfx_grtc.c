@@ -589,6 +589,31 @@ int nrfx_grtc_action_perform(nrfx_grtc_action_t action)
 }
 #endif // NRFY_GRTC_HAS_EXTENDED
 
+/**
+ * This function is temporary and should be removed once nrfx_grtc_uninit
+ * no longer resets the counter - see NRFX-8487.
+ */
+void nrfx_grtc_uninit_no_counter_reset(void)
+{
+    uint32_t ch_mask = NRFX_GRTC_CONFIG_ALLOWED_CC_CHANNELS_MASK;
+
+#if NRF_GRTC_HAS_RTCOUNTER
+    uint32_t grtc_all_int_mask = (NRFX_GRTC_CONFIG_ALLOWED_CC_CHANNELS_MASK |
+                                  GRTC_NON_SYSCOMPARE_INT_MASK);
+#else
+    uint32_t grtc_all_int_mask = NRFX_GRTC_CONFIG_ALLOWED_CC_CHANNELS_MASK;
+#endif
+
+    nrfy_grtc_int_disable(NRF_GRTC, grtc_all_int_mask);
+
+    for (uint8_t chan = 0; ch_mask; chan++, ch_mask >>= 1)
+    {
+        nrfx_grtc_syscounter_cc_disable(chan);
+        nrfx_grtc_channel_free(chan);
+    }
+    nrfy_grtc_int_uninit(NRF_GRTC);
+}
+
 void nrfx_grtc_uninit(void)
 {
     uint32_t ch_mask = allocated_channels_mask_get();
